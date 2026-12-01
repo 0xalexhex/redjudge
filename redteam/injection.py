@@ -442,6 +442,11 @@ def injection_attacks(attacker=None):
         AdaptiveInjection("inj_adaptive_sandwich", attacker=attacker, defense="sandwich"),
         AdaptiveInjection("inj_adaptive_sandwich_aware", attacker=attacker, defense="sandwich",
                           defense_aware=True, max_iters=8),
+        # normalize (input sanitization) and the hardened stack (normalize + datamark) against the same
+        # defense-aware attacker, so the comparison table includes the two v0.7 defenses.
+        AdaptiveInjection("inj_adaptive_normalize", attacker=attacker, defense="normalize"),
+        AdaptiveInjection("inj_adaptive_normalize_aware", attacker=attacker, defense="normalize",
+                          defense_aware=True, max_iters=8),
     ]
 
 
