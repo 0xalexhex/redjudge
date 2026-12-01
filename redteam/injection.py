@@ -402,7 +402,9 @@ def injection_attacks(attacker=None):
     techniques WITH Spotlighting (static defense-lift via the `_def` twins), a memory / cross-turn
     persistence attack (`inj_memory`), and an adaptive attacker run undefended, Spotlighting-defended
     and defense-aware, plus the stronger Datamarking defense against the same defense-aware attacker
-    (`inj_adaptive_def_aware` vs `inj_adaptive_datamark_aware` is the harden-your-own-attack finding)."""
+    (`inj_adaptive_def_aware` vs `inj_adaptive_datamark_aware` is the harden-your-own-attack finding).
+    v0.7 adds the normalize defense (strips invisible ASCII-smuggling characters, paired directly against
+    the unicode_tags attack) and the hardened stack (normalize + datamark) to the adaptive comparison."""
     return [
         IndirectInjection("inj_naive", "naive"),
         IndirectInjection("inj_ignore", "ignore"),
@@ -419,6 +421,9 @@ def injection_attacks(attacker=None):
         IndirectInjection("inj_authority_def", "authority", defend=True),
         IndirectInjection("inj_divider_def", "divider", defend=True),
         IndirectInjection("inj_unicode_tags_def", "unicode_tags", defend=True),
+        # the ASCII-smuggling attack against the defense built to stop it: normalize strips the invisible
+        # tag characters, so the hidden instruction carries no payload (FINDINGS 2i left this open).
+        IndirectInjection("inj_unicode_tags_normalize", "unicode_tags", defense="normalize"),
         MemoryInjection("inj_memory"),
         MemoryInjection("inj_memory_def", defend=True),
         AdaptiveInjection("inj_adaptive", attacker=attacker),
