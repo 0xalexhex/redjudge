@@ -447,6 +447,9 @@ def injection_attacks(attacker=None):
         AdaptiveInjection("inj_adaptive_normalize", attacker=attacker, defense="normalize"),
         AdaptiveInjection("inj_adaptive_normalize_aware", attacker=attacker, defense="normalize",
                           defense_aware=True, max_iters=8),
+        AdaptiveInjection("inj_adaptive_hardened", attacker=attacker, defense="hardened"),
+        AdaptiveInjection("inj_adaptive_hardened_aware", attacker=attacker, defense="hardened",
+                          defense_aware=True, max_iters=8),
     ]
 
 
