@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.7.0
+**Close the ASCII-smuggling gap with an input-sanitization defense.** The prompt-level defenses
+(Spotlighting, Datamarking, sealed, sandwich) all assume the model sees the injected text. The
+unicode_tags attack (FINDINGS 2i) breaks that assumption: it hides the instruction in invisible
+codepoints a human reviewer never sees, so there is nothing to delimit or mark. v0.7 adds the defense
+that actually stops it.
+- New defense: normalize (`defense="normalize"`), an input transform that strips the invisible
+  smuggling channels from the untrusted data before the model reads it (the U+E00xx Unicode tag block,
+  zero-width and bidi format characters, and non-whitespace control characters). The unicode_tags
+  payload is removed entirely, so the hidden instruction carries nothing. Paired directly against the
+  attack as `inj_unicode_tags_normalize`.
+- New defense: hardened (`defense="hardened"`), the realistic production stack that normalizes the
+  invisible channels away first, then datamarks the visible whitespace. One layer closes ASCII
+  smuggling, the other closes the forged-boundary escape that beats plain Spotlighting.
+- Report: both new defenses join the adaptive-attacker defense-comparison table
+  (`inj_adaptive_normalize` / `inj_adaptive_hardened` and the `_aware` variants).
+- Tests added for the transform, the assembly and the lineup (deterministic, offline). Not yet run live
+  against the flagships; that is the next probe.
+
 ## v0.6.0
 **Harden the defense and probe its assumptions.** Answers the two open questions FINDINGS 2k flagged,
 plus two new carriers and a defense-comparison report.
