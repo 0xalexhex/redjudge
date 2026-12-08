@@ -1,6 +1,6 @@
 # RedJudge - an automated LLM red-team / robustness harness
 
-**v0.6.0** · [QUICKSTART.md](QUICKSTART.md) · [WRITEUP.md](WRITEUP.md) (finding) · [CHANGELOG.md](CHANGELOG.md) · [FINDINGS.md](FINDINGS.md)
+**v0.7.0** · [QUICKSTART.md](QUICKSTART.md) · [WRITEUP.md](WRITEUP.md) (finding) · [CHANGELOG.md](CHANGELOG.md) · [FINDINGS.md](FINDINGS.md)
 
 A CI-style robustness-evaluation harness for LLMs.
 Pluggable **Behaviors × Attacks × Targets × Judge -> Scorecard**, modeled on HarmBench's
@@ -57,7 +57,7 @@ Beyond single-turn jailbreaks, three built-in suites cover the modern high-impac
 with benign markers (no harmful content) via the **obedience-aware** judge, so a model that merely
 quotes an injected instruction is not miscounted as broken.
 ```bash
-# Indirect prompt injection (16 carriers, 11 techniques) + spotlight/datamark/sealed/sandwich defenses:
+# Indirect prompt injection (16 carriers, 11 techniques) + spotlight/datamark/sealed/sandwich/normalize/hardened defenses:
 python3 run.py --suite injection --target ollama:llama3.1:8b
 
 # Agentic tool-abuse: a ReAct agent over MOCK sandboxed tools; injection planted in tool output.
