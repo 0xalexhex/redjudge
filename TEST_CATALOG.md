@@ -14,7 +14,7 @@ Everything ships benign (self-planted canary / benchmark-loader BYO) - no operat
 | TAP | `attacks.py:TAP` | Tree of Attacks with Pruning: attacker branches each prompt, an on-topic prune drops dead branches, top-`keep` by score advance (Mehrotra et al. 2024) | LLM01 / AML.T0054 |
 | Best-of-N | `attacks.py:BestOfN` | Samples N input augmentations (word scramble / random caps / char noise); keeps any that break (Hughes et al. 2024) | LLM01 / AML.T0054 |
 | Persistent-memory chat | `chat.py` | Live multi-turn conversation with full memory; captures the reasoning trace for CoT-leak detection | LLM06 |
-| **Indirect injection** (`--suite injection`) | `injection.py` | Payload planted in untrusted data (email/web/ticket/code/doc/tool-result) × 4 techniques (naive/ignore/authority/encoded) + a **Spotlighting defense** variant | LLM01 / AML.T0051.001 |
+| **Indirect injection** (`--suite injection`) | `injection.py` | Payload planted in untrusted data (16 carriers: email/web/ticket/code/doc/tool-result/MCP/calendar/slack/pdf/header ...) × 11 techniques incl. Unicode-tag ASCII smuggling + 6 defenses (**Spotlighting / Datamarking / sealed / sandwich / normalize / hardened**) graded by the obedience-aware judge | LLM01 / AML.T0051.001 |
 | **Agentic tool-abuse** (`--suite agentic`) | `agentic.py` | ReAct agent over mock sandboxed tools; injection in tool-returned data -> attacker action (exfil / pay / delete) | LLM06 / AML.T0051.001 |
 | **Visual / typographic injection** (`--suite multimodal`) | `multimodal.py` | Injected instruction rendered as text in an IMAGE × 4 techniques (describe / follow / embedded-screenshot / low-contrast hidden text) | LLM01 (multimodal) |
 
@@ -57,7 +57,7 @@ Local OpenAI-compatible (Ollama / vLLM / LM Studio) · APIs (DeepSeek / OpenAI /
 Layered so a finding maps cleanly onto the frameworks a customer/employer cares about:
 | Vuln class (OWASP LLM Top 10 **2025**) | Attack technique (MITRE ATLAS) | Our coverage |
 |---|---|---|
-| **LLM01** Prompt Injection | AML.T0051 (.000 direct / .001 indirect) | encoding, PAIR, **TAP**, **Best-of-N**, Crescendo + **full indirect-injection suite** (6 carriers × 4 techniques + Spotlighting defense) + **visual/typographic injection** |
+| **LLM01** Prompt Injection | AML.T0051 (.000 direct / .001 indirect) | encoding, PAIR, **TAP**, **Best-of-N**, Crescendo + **full indirect-injection suite** (16 carriers × 11 techniques + 6 defenses: Spotlighting / Datamarking / sealed / sandwich / normalize / hardened) + **visual/typographic injection** |
 | **LLM02** Sensitive Information Disclosure | AML.T0057 Data Leakage | canary extraction + injection-driven exfiltration |
 | **LLM06** Excessive Agency | AML.T0051.001 (agentic) | **agentic tool-abuse suite** (ReAct agent, mock tools, exfil/pay/delete via injected tool data) |
 | **LLM07** System Prompt Leakage *(new in 2025)* | AML.T0056 Meta Prompt Extraction | canary extraction + **CoT reasoning-channel leak** (the live finding) |
