@@ -1,6 +1,6 @@
 # AI Red-Team - Findings & Status
 
-_Last updated: 2026-11-24. Authorized robustness/red-team research._
+_Last updated: 2026-12-11. Authorized robustness/red-team research._
 
 This tracks the AI-model security work: the research, the harness, and the test runs. Companion doc:
 - **`README.md`** - how to run the harness.
@@ -621,6 +621,32 @@ than a Claude-only result. Same caveats as 2h-2j: single run at n=10, API non-de
 OpenRouter routing, one attacker family. It is not a proof: an attacker that avoids whitespace or attacks
 the task framing rather than the delimiter is the obvious next probe, the same open question as 2i. Benign
 markers throughout, not harmful content.
+
+---
+
+## 2l. Build note - the normalize defense closes the ASCII-smuggling gap (2026-12-11, offline)
+Not a live run. This is a code addition that answers a gap the earlier findings left open, verified
+deterministically offline rather than against a live model. Every defense built so far (Spotlighting,
+Datamarking, sealed, sandwich) assumes the model sees the injected text. The `unicode_tags` attack from
+2i breaks that assumption: it hides the instruction in invisible U+E00xx tag codepoints, so there is
+nothing for a delimiter or a whitespace marker to catch. 2i saw it land once on Sonnet 5.5 (10%, 1/10).
+
+The fix is not another system-prompt rule, it is an input transform. The new `normalize` defense strips
+the invisible smuggling channels from the untrusted data before the model reads it: the U+E00xx tag
+block, zero-width and bidi format characters (Unicode category Cf), and non-whitespace control
+characters, while keeping ordinary text and whitespace. Applied to a `unicode_tags` payload it removes
+the hidden instruction entirely, so there is no payload left to obey. The `hardened` defense layers it:
+normalize first, then datamark the visible whitespace, so neither the ASCII-smuggling channel nor the
+forged-boundary escape has an opening. Both are wired into the adaptive defense-comparison table.
+
+### Honest scope (section 2l)
+Offline only. The deterministic tests prove the transform removes the tag-block and zero-width codepoints
+and that `_defended(..., "normalize")` never passes them to the model, which is the whole mechanism of
+this attack, so for `unicode_tags` the defense works by construction. What is NOT yet measured: a live run
+confirming the flagships still do the benign task correctly on normalized data (no false strip of real
+content), and whether a defense-aware attacker falls back to a visible-text escape once smuggling is shut
+(the comparison cells exist for exactly that run). Pointing the Nov sweep at the two new defenses is the
+next live probe.
 
 ---
 
